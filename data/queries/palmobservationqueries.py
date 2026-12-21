@@ -27,10 +27,6 @@ CREATE TABLE IF NOT EXISTS "PalmObservation" (
 );
     """,
 
-    "insert": """
-INSERT INTO PalmObservation (PalmId, WhoReported, City, State, Country, DamageId, EventId, EventLegacyId, Description, Source, LowTemp, LastModified, WhoModified) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-    """,
-
     "get_all_for_palm": """
 SELECT PalmObservation.*
     ,Event.Name as EventName

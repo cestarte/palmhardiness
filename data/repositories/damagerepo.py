@@ -7,7 +7,7 @@ from data.queries.damagequeries import queries
 def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[Damage]:
     damages:list[Damage] = []
     print("Reading damages from spreadsheet...", sheet)
-    wb = openpyxl.load_workbook(workbook)
+    wb = openpyxl.load_workbook(workbook, read_only=True)
     ws = wb[sheet]
 
     for row in ws.iter_rows(first_row_with_data, None):
@@ -32,7 +32,7 @@ def write_to_database(database_path:str, damages:list[Damage]) -> None:
                 damage.id,
                 damage.legacy_id,
                 damage.text,
-                damage.last_modified,
+                damage.last_modified.isoformat(sep=" "),
                 damage.who_modified,
             )
             cur.execute(
@@ -40,8 +40,6 @@ def write_to_database(database_path:str, damages:list[Damage]) -> None:
                 data,
             )
         con.commit()
-    except sqlite3.Error as error:
-        print("Error while inserting damages into sqlite.", error)
     finally:
         if con:
             con.close()

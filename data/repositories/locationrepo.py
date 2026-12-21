@@ -105,7 +105,7 @@ def write_to_database(database_path:str, location:Location) -> int:
         )
         cur = con.cursor()
         data = (
-            location.last_modified,
+            location.last_modified.isoformat(sep=" "),
             location.who_modified,
             location.latitude,
             location.longitude,

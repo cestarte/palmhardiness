@@ -1,9 +1,11 @@
 # Palm Hardiness
 
+[New to Palm Hardiness? Take a short tour of the app and learn how to read the reports.](docs/README.md)
+
 Palm enthusiasts the world over are sharing their observations online in forums. The information is out there but it's scattered across various forum threads and sites. A large effort has been made to collect and organize this data, and the goal of this app is to provide an easy way to browse it.
 
 > Thanks to all the contributors and especially to [kinzyjr](https://www.palmtalk.org/forum/profile/5832-kinzyjr/ ) who aggregated all the data this app is built to display.
-> kinzyjr provides it as an annual Excel document in the [cold hardiness master data](https://www.palmtalk.org/forum/topic/61358-0000-cold-hardiness-observation-master-data/ ) thread on [PalmTalk](https://www.palmtalk.org). The data import requires the latest version available as of 2025 August. 
+> kinzyjr provides it as an annual Excel document in the [cold hardiness master data](https://www.palmtalk.org/forum/topic/61358-0000-cold-hardiness-observation-master-data/ ) thread on [PalmTalk](https://www.palmtalk.org). The importer has been tested with the December 6, 2026 workbook.
 
 For now, the app is hosted at https://palmcoldhardiness.azurewebsites.net/
 
@@ -15,21 +17,19 @@ See [Screenshots](#screenshots)
 
 # Quick Start
 
-Run the following 5 commands. [Read the full setup](setup.md#setup) instructions if you want to understand what's happening.
+From the repository root on macOS or Linux, use a new local database so the bundled copy stays intact. Set the workbook path to match your download. See [setup](setup.md) for Windows, map coordinates and reimports.
 
-`python -m venv venv`
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export PALMHARDINESS_DB="$PWD/.venv/local.db"
+python prepare_database.py
+python populate_database.py --excel "$HOME/Downloads/20261206_ColdHardinessMasterData.xlsx"
+python -m flask --app app run --port 5050
+```
 
-macOS & Linux: `source ./venv/bin/activate`
-
-Windows: `venv\Scripts\Activate.ps1`
-
-`pip install -r requirements.txt`
-
-`python ./populate_database.py --excel ./202406092045_ColdHardinessMasterData.xlsx`
-
-`python app.py`
-
-Open your browser to the web address from the terminal, probably http://localhost:5000
+Open [Palm Hardiness](http://127.0.0.1:5050/). Search for **Acanthophoenix crinita** and open the plant. The December workbook includes five observations, including a 24°F report from Leu Gardens in February 2026.
 
 # Libraries
 

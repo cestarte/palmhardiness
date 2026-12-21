@@ -32,25 +32,25 @@ Packages required by the python app are listed in the text file.
 
 ## 2. Create the sqlite database
 
-Build the sqlite3 database tables and relationships.
+Use a new file in the virtual environment. The app and both scripts use `PALMHARDINESS_DB` in the current terminal. Set it again when opening a new terminal. Without it they use `palmhardiness.db` in the working directory.
 
-`python prepare_database.py`
+On macOS or Linux use `export PALMHARDINESS_DB="$PWD/venv/local.db"`. In PowerShell use `$env:PALMHARDINESS_DB = "$PWD/venv/local.db"`.
 
-![Prepare the database](./static/readme/prepare_db.png)
-
+Run `python prepare_database.py` for a fresh database. For a map with existing coordinates, start instead by copying the bundled `palmhardiness.db` to the new path and running `python prepare_database.py --drop` on **that copy**. This refreshes the schema and keeps the location cache.
 
 ## 3. Perform the import
 
-Populate the database from the excel file. The `--excel` argument specifies the path to the cold hardiness data set.
+Use the downloaded workbook's actual path, including any duplicate-file suffix.
 
-`python ./populate_database.py --excel ./202406092045_ColdHardinessMasterData.xlsx`
+```sh
+python populate_database.py --excel "$HOME/Downloads/20261206_ColdHardinessMasterData.xlsx"
+```
 
-![Populate the database](./static/readme/populate_db.png)
-
+The December 6, 2026 workbook should yield 6,463 palm observations, 315 cycad observations and 118 events. One palm report has an unknown country and remains available on the plant page.
 
 ### Location
 
-The excel import populates the Location table with any new places which don't already exist in the location table. Next we need to run a *geocode* process to gather a lat/lon coord for those places. **Populating the location table with coords is a slow process.** We're using the free Nominatim geocoding service and we don't want to spam them. For that reason, each geocode request is followed by 90 seconds of sleep time before the next request is made. (You can run the app without this, but the map won't show any results.)
+The excel import populates the Location table with any new places which don't already exist in the location table. Next we need to run a *geocode* process to gather a lat/lon coord for those places. **Populating the location table with coords is a slow process.** We're using the free Nominatim geocoding service and we don't want to spam them. For that reason, each geocode request is followed by 90 seconds of sleep time before the next request is made. (You can run the app without this, but only places with coordinates will appear on the map.)
 
 > If you used the included database, you already have most/all locations geocoded.
 

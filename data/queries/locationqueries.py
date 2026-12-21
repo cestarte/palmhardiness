@@ -61,6 +61,6 @@ FROM CycadObservation
     """,
 
     "select_by_country_state_city": """
-SELECT * FROM Location WHERE Country IS ? AND State IS ? AND City IS ?
+SELECT Id FROM Location WHERE Country IS ? AND State IS ? AND City IS ?
     """,
 }

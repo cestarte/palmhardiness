@@ -12,13 +12,13 @@ import palm_web
 import cycad_web
 import location_web
 from datasource_api import api as datasource_api
-import requests
+import os
 
 app = Flask(__name__)
 # https://flask-cors.readthedocs.io/en/latest/
 CORS(app, resources= { r"/api/*": {"origins": "*"}})
 
-app.config['Database'] = './palmhardiness.db'
+app.config['Database'] = os.environ.get('PALMHARDINESS_DB', './palmhardiness.db')
 
 app.register_blueprint(palm_web.web, url_prefix='/palm', name='palm_web')
 app.register_blueprint(cycad_web.web, url_prefix='/cycad', name='cycad_web')

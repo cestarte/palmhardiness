@@ -8,7 +8,7 @@ from typing import Optional
 def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[Event]:
     events:list[Event] = []
     print("Reading events from spreadsheet...", sheet)
-    wb = openpyxl.load_workbook(workbook)
+    wb = openpyxl.load_workbook(workbook, read_only=True)
     ws = wb[sheet]
 
     for row in ws.iter_rows(min_row=first_row_with_data, values_only=True):
@@ -44,7 +44,7 @@ def write_to_database(database_path:str, events:list[Event]) -> None:
                 event.country,
                 event.name,
                 event.description,
-                event.last_modified,
+                event.last_modified.isoformat(sep=" "),
                 event.who_modified,
             )
             cur.execute(
@@ -52,8 +52,6 @@ def write_to_database(database_path:str, events:list[Event]) -> None:
                 data,
             )
         con.commit()
-    except sqlite3.Error as error:
-        print("Error while inserting events into sqlite.", error)
     finally:
         if con:
             con.close()

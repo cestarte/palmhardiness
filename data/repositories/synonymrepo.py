@@ -4,27 +4,25 @@ from util.string import clean
 from data.models.synonym import Synonym
 from data.queries.synonymqueries import queries
 
-def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[Synonym]:
+def read_from_excel(workbook:str, sheet:str) -> list[Synonym]:
     items:list[Synonym] = []
     print("Reading synonyms from spreadsheet...", sheet)
-    wb = openpyxl.load_workbook(workbook)
+    wb = openpyxl.load_workbook(workbook, read_only=True)
     ws = wb[sheet]
 
-    for row in ws.iter_rows(min_row=first_row_with_data, values_only=True):
-        item = Synonym()
-        item.palm_legacy_id = row[0]
-        item.genus = clean(row[1])
-        item.species = clean(row[2])
-        item.variety = clean(row[3])
-        items.append(item)
-
-        item2 = Synonym()
-        item2.palm_legacy_id = row[4]
-        item2.genus = item.genus
-        item2.species = item.species
-        item2.variety = item.variety
-        if item2.palm_legacy_id is not None:
-            items.append(item2)
+    rows = ws.values
+    headers = next(rows)
+    for values in rows:
+        row = dict(zip(headers, values))
+        for key in ("Palm ID", "Palm ID 2"):
+            if row.get(key) is None:
+                continue
+            item = Synonym()
+            item.palm_legacy_id = int(row[key])
+            item.genus = clean(row["Genus"])
+            item.species = clean(row["Species"])
+            item.variety = clean(row["Variety"])
+            items.append(item)
 
     wb.close()
     return items
@@ -44,7 +42,7 @@ def write_to_database(database_path:str, synonyms:list[Synonym]) -> None:
                 item.genus,
                 item.species,
                 item.variety,
-                item.last_modified,
+                item.last_modified.isoformat(sep=" "),
                 item.who_modified,
             )
             cur.execute(
@@ -52,8 +50,6 @@ def write_to_database(database_path:str, synonyms:list[Synonym]) -> None:
                 data,
             )
         con.commit()
-    except sqlite3.Error as error:
-        print("Error while inserting synonyms into sqlite.", error)
     finally:
         if con:
             con.close()

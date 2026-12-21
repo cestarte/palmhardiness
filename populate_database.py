@@ -1,12 +1,14 @@
 import argparse
+import os
+import sqlite3
+from contextlib import closing
+from data.repositories.observations import import_observations
 from data.repositories import damagerepo
 from data.repositories import synonymrepo
 from data.repositories import eventrepo
 from data.repositories import palmrepo
 from data.repositories import palmsynonymrepo
-from data.repositories import palmobservationrepo
 from data.repositories import cycadrepo
-from data.repositories import cycadobservationrepo
 from data.repositories import locationrepo
 
 def main():
@@ -16,8 +18,8 @@ def main():
     parser.add_argument(
         "-p",
         "--path",
-        help="Specify the database full path. Default: PalmHardiness.db",
-        default="PalmHardiness.db",
+        help="Specify the database full path. Default: PALMHARDINESS_DB or palmhardiness.db",
+        default=os.environ.get("PALMHARDINESS_DB", "palmhardiness.db"),
         required=False
     )
     parser.add_argument(
@@ -46,6 +48,11 @@ def main():
     
 
 def perform_import(excel_path, database_path):
+    with closing(sqlite3.connect(database_path)) as db:
+        if "ZoneName" not in {row[1] for row in db.execute("PRAGMA table_info(Cycad)")}:
+            raise ValueError("Run prepare_database.py on a new database before importing.")
+        if db.execute("SELECT 1 FROM Damage LIMIT 1").fetchone():
+            raise ValueError("Use a freshly prepared database to avoid duplicate imports.")
     damages = damagerepo.read_from_excel(excel_path, "Damage_tbl")
     damagerepo.write_to_database(database_path, damages)
 
@@ -60,29 +67,20 @@ def perform_import(excel_path, database_path):
 
     palmsynonymrepo.connect(database_path)
 
-    palmobservations = palmobservationrepo.read_from_excel(excel_path, "HardinessObs_Palms")
-    palmobservations = palmobservationrepo.translate_ids(database_path, palmobservations)
-    palmobservationrepo.write_to_database(database_path, palmobservations)
-
     cycads = cycadrepo.read_from_excel(excel_path, "Cycads_tbl")
     cycadrepo.write_to_database(database_path, cycads)
 
-    cycadobservations = cycadobservationrepo.read_from_excel(excel_path, "HardinessObs_Cycads")
-    cycadobservations = cycadobservationrepo.translate_ids(database_path, cycadobservations)
-    cycadobservationrepo.write_to_database(database_path, cycadobservations)    
+    import_observations(excel_path, database_path)
 
     locations = locationrepo.read_locations_from_other_tables(database_path)
-    non_locations = [x for x in locations if x.country == None]
-    if len(non_locations) > 0:
-        print(f'WARNING: Found useless locations with no country.')
-        print('These will not be inserted into the database:')
-        print([str(x) for x in non_locations]) 
-    locationrepo.write_to_database_and_wire_up(database_path, [x for x in locations if x.country != None])
-    
-    #locationrepo.geolocate(database_path)
-    #locationrepo.populate_hrap(database_path)
+    known = [location for location in locations if location.country]
+    if len(known) != len(locations):
+        print(f"Records with unknown country excluded from map: {len(locations) - len(known)}")
+    locationrepo.write_to_database_and_wire_up(database_path, known)
+    with closing(sqlite3.connect(database_path)) as db:
+        if db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("Import contains invalid references")
+
 
 if __name__ == "__main__":
-    # python ./populate_database.py -e ./202406092045_ColdHardinessMasterData.xlsx
-    # python ./populate_database.py --location
     main()
