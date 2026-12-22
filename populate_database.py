@@ -2,6 +2,7 @@ import argparse
 import os
 import sqlite3
 from contextlib import closing
+from data.location_rules import read_rules
 from data.repositories.observations import import_observations
 from data.repositories import damagerepo
 from data.repositories import synonymrepo
@@ -53,6 +54,7 @@ def perform_import(excel_path, database_path):
             raise ValueError("Run prepare_database.py on a new database before importing.")
         if db.execute("SELECT 1 FROM Damage LIMIT 1").fetchone():
             raise ValueError("Use a freshly prepared database to avoid duplicate imports.")
+    aliases, coordinates = read_rules()
     damages = damagerepo.read_from_excel(excel_path, "Damage_tbl")
     damagerepo.write_to_database(database_path, damages)
 
@@ -72,11 +74,7 @@ def perform_import(excel_path, database_path):
 
     import_observations(excel_path, database_path)
 
-    locations = locationrepo.read_locations_from_other_tables(database_path)
-    known = [location for location in locations if location.country]
-    if len(known) != len(locations):
-        print(f"Records with unknown country excluded from map: {len(locations) - len(known)}")
-    locationrepo.write_to_database_and_wire_up(database_path, known)
+    locationrepo.import_locations(database_path, aliases, coordinates)
     with closing(sqlite3.connect(database_path)) as db:
         if db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("Import contains invalid references")

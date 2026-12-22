@@ -60,8 +60,4 @@ UNION
 SELECT [City], [State], [Country], [Id] AS [SourceId], 'cycad' AS [Source]
 FROM CycadObservation
     """,
-
-    "select_by_country_state_city": """
-SELECT Id FROM Location WHERE Country IS ? AND State IS ? AND City IS ?
-    """,
 }

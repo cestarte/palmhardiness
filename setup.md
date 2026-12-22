@@ -36,7 +36,7 @@ Use a new file in the virtual environment. The app and both scripts use `PALMHAR
 
 On macOS or Linux use `export PALMHARDINESS_DB="$PWD/venv/local.db"`. In PowerShell use `$env:PALMHARDINESS_DB = "$PWD/venv/local.db"`.
 
-Run `python prepare_database.py` for a fresh database. For a map with existing coordinates, start instead by copying the bundled `palmhardiness.db` to the new path and running `python prepare_database.py --drop` on **that copy**. This refreshes the schema and keeps the location cache.
+Run `python prepare_database.py` to create the tables. The workbook import loads saved coordinates automatically, even with an empty database.
 
 ## 3. Perform the import
 
@@ -48,12 +48,14 @@ python populate_database.py --excel "$HOME/Downloads/20261206_ColdHardinessMaste
 
 ### Location
 
-The excel import populates the Location table with any new places which don't already exist in the location table. Next we need to run a *geocode* process to gather a lat/lon coord for those places. **Populating the location table with coords is a slow process.** We're using the free Nominatim geocoding service and we don't want to spam them. For that reason, each geocode request is followed by 90 seconds of sleep time before the next request is made. (You can run the app without this, but only places with coordinates will appear on the map.)
+The importer keeps the workbook's city, state and country on each report and event. It links those records to the corrected location for display and mapping. The rules use names, so reordering the workbook or rebuilding the database does not change which correction applies.
 
-> If you used the included database, you already have most/all locations geocoded.
+- [location_aliases.csv](data/location_aliases.csv) maps the original city, state and country to their corrected values. All three fields must match after normalization, including blank fields. Matching ignores case and extra whitespace. For example, a report from San Diego, FL links to San Diego, CA. Enter the final destination directly because aliases apply once.
+- [location_coordinates.csv](data/location_coordinates.csv) stores the display names, decimal coordinates, source and notes. Use negative values for west and south. These coordinates take precedence over previously cached values. Regional approximations are marked in the source column.
 
-`python ./populate_database.py --location`
+After an import, review the list of places missing coordinates. To look up eligible places, run `python populate_database.py --location`. This optional step contacts Nominatim, waits 90 seconds between requests and skips attempts made within the last 30 days. Check the returned places before copying approved coordinates into the CSV for future imports. The command updates only the database.
 
+Save both files as UTF-8 CSVs. After editing them, import into a fresh database to check the results. Locations sourced from Nominatim use map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## 4. Launch the web app
 
