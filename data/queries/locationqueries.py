@@ -13,7 +13,8 @@ DROP TABLE IF EXISTS "Location"
         "City" varchar(512),
         "State" varchar(512),
         "Country" varchar NOT NULL,
-        "WhenAttemptedGeocode" timestamp
+        "WhenAttemptedGeocode" timestamp,
+        "Geo" varchar
         );
     """,
 
