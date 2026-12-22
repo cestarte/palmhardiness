@@ -13,11 +13,11 @@
 
 <div class="mt-0">
     <a target="_blank"
-        href="https://www.palmtalk.org/forum/search/?&q=%22{{data.palmname}}%22&quick=1&search_and_or=or&sortby=relevancy">
+        href="https://palmtalk.org/search/?&amp;q={{ data.palmname|urlencode }}&amp;quick=1&amp;search_and_or=or&amp;sortby=relevancy">
         <i class="fa-solid fa-arrow-up-right-from-square"></i> Search PalmTalk</a>
     &nbsp;
 
-    <a target="_blank" href="https://palmpedia.net/wiki/index.php5?search={{data.palmname}}">
+    <a target="_blank" href="https://palmpedia.net/search?{{ {'q': data.palmname, 'go': 1}|urlencode }}">
         <i class="fa-solid fa-arrow-up-right-from-square"></i> Search PalmPedia</a></p>
 </div>
 

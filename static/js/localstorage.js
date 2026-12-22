@@ -1,4 +1,4 @@
-const NAMESPACE = 'PCH_'
+const NAMESPACE = 'PCH_20261206_'
 
 function listLocalStorageKeys() {
     for (let i = 0; i < localStorage.length; i++) {

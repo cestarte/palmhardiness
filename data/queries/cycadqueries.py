@@ -9,13 +9,14 @@ CREATE TABLE IF NOT EXISTS "Cycad" (
 "Species" varchar(256),
 "Variety" varchar(256),
 "CommonName" varchar(256),
+"ZoneName" varchar(16),
 "LastModified" timestamp NOT NULL,
 "WhoModified" varchar(128) NOT NULL
 );
     """,
 
     "insert": """
-INSERT INTO Cycad (Id, LegacyId, Genus, Species, Variety, CommonName, LastModified, WhoModified) VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO Cycad (Id, LegacyId, Genus, Species, Variety, CommonName, ZoneName, LastModified, WhoModified) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
     """,
 
     "select_by_legacy_id": """

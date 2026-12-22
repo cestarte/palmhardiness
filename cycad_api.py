@@ -5,7 +5,7 @@ from flask import Blueprint, g, current_app, request
 from util.api import is_arg_true, query_db, format_record, format_records
 from data.models.cycad import Cycad
 from data.repositories import cycadrepo
-from data.repositories import cycadobservationrepo
+from data.queries import cycadobservationqueries
 
 api = Blueprint('cycad_api', __name__)
 
@@ -65,6 +65,6 @@ def get_one(cycad_id):
 
 @api.route('/<int:cycad_id>/observations', methods=['GET'])
 def get_observations(cycad_id):
-    records = query_db(query=cycadobservationrepo.queries['get_all_for_cycad'], args=(cycad_id,))
+    records = query_db(query=cycadobservationqueries.queries['get_all_for_cycad'], args=(cycad_id,))
     return format_records(records)
 

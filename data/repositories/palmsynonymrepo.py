@@ -14,8 +14,6 @@ def connect(database_path:str) -> None:
         )
         con.commit()
 
-    except sqlite3.Error as error:
-        print("Error while connecting palm synonyms in sqlite.", error)
     finally:
         if con:
             con.close()

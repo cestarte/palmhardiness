@@ -7,7 +7,7 @@ from data.queries.palmqueries import queries
 def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[Palm]:
     palms:list[Palm] = []
     print("Reading palms from spreadsheet...", sheet)
-    wb = openpyxl.load_workbook(workbook)
+    wb = openpyxl.load_workbook(workbook, read_only=True)
     ws = wb[sheet]
 
     for row in ws.iter_rows(min_row=first_row_with_data, values_only=True):
@@ -39,7 +39,7 @@ def write_to_database(database_path:str, palms:list[Palm]) -> None:
                 palm.species,
                 palm.variety,
                 palm.common_name,
-                palm.last_modified,
+                palm.last_modified.isoformat(sep=" "),
                 palm.who_modified,
             )
             # print("\tPerforming insert...")
@@ -48,8 +48,6 @@ def write_to_database(database_path:str, palms:list[Palm]) -> None:
                 data,
             )
         con.commit()
-    except sqlite3.Error as error:
-        print("Error while populating palms or inserting into sqlite.", error)
     finally:
         if con:
             con.close()

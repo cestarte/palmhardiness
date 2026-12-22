@@ -1,0 +1,17 @@
+original_city,original_state,original_country,city,state,country,notes
+Astacadero,CA,USA,Atascadero,CA,United States,Spelling
+Athens,Greece,Greece,Athens,,Greece,Country repeated in state
+Corpus Christie,TX,USA,Corpus Christi,TX,United States,Spelling
+Cremea,,Simferopol,Simferopol,Crimea,Ukraine,City and region misplaced
+Golden Gates Estates,FL,USA,Golden Gate,FL,United States,Approximate location requested for these reports
+Lafeyette,LA,USA,Lafayette,LA,United States,Spelling
+London,,UK,London,England,United Kingdom,Missing region
+London,None,UK,London,England,United Kingdom,Placeholder region
+London,Null,UK,London,England,United Kingdom,Placeholder region
+MattyB,CA,USA,Spring Valley,CA,United States,Reporter username in city field. Location from profile
+Overijsse,,Germany,,Overijssel,Netherlands,Reporter identified Netherlands. Province only
+Ravenna,Italy,Italy,Ravenna,,Italy,Country repeated in state
+San Deigo,CA,USA,San Diego,CA,United States,Spelling
+San Diego,FL,USA,San Diego,CA,United States,California confirmed from PalmTalk reports
+Southern Cal.,CA,USA,Apple Valley,CA,United States,Approximate regional center
+St Pauls Bay,Northern Region,Malta,St. Paul's Bay,Northern Region,Malta,Restore punctuation

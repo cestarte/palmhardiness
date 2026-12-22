@@ -1,102 +1,73 @@
-import openpyxl
+from contextlib import closing
 import sqlite3
 import time
 from datetime import datetime, timezone, timedelta
-from typing import Optional
-from util.string import clean, normalize_country, normalize_state, normalize_city
+from data.location_rules import location_key
 from data.models.location import Location
 from data.queries.locationqueries import queries
 from geopy.geocoders import Nominatim
 
-def read_locations_from_other_tables(database_path:str) -> list[Location]:
-    locations:list[Location] = []
-    print("Reading location fields from observation & event tables...")
-    try:
-        con = sqlite3.connect(
-            database_path, detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES
-        )
-        cur = con.cursor()
-        cur.execute(
-            queries['get_locations_from_other_tables']
-        )
-        rows = cur.fetchall()
-        for row in rows:
-            location = Location()
-            location.city = normalize_city(row[0])
-            location.state = normalize_state(row[1])
-            location.country = normalize_country(row[2])
-            location.who_modified = "Importer"
-            location.source_id = row[3]
-            location.source = row[4]
-            locations.append(location)
-    except sqlite3.Error as error:
-        print("Error while reading location fields from sqlite observation & event tables...", error)
-    finally:
-        if con:
-            con.close()
-    return locations
+def import_locations(database_path, aliases, coordinates):
+    """Seed the cache and link reports without changing the workbook fields."""
+    tables = {"event": "Event", "palm": "PalmObservation", "cycad": "CycadObservation"}
+    timestamp = datetime.now(timezone.utc).isoformat(sep=" ")
+    with closing(sqlite3.connect(database_path)) as db, db:
+        db.execute("PRAGMA foreign_keys = ON")
+        ids = {tuple(row[1:]): row[0] for row in db.execute(
+            "SELECT Id, City, State, Country FROM Location")}
 
-def write_to_database_and_wire_up(database_path:str, locations:list[Location]) -> None:
-    print("Writing locations to database and wiring up foreign keys...")
-    num_new_locations = 0
-    num_events_updated = 0
-    num_palm_observations_updated = 0
-    num_cycad_observations_updated = 0
+        def add(place, lat=None, lon=None):
+            values = (timestamp, "Importer", lat, lon, *place)
+            ids[place] = db.execute(queries["insert"], values).lastrowid
 
-    for location in locations:
-        existing_location_id = does_location_exist(database_path, location.country, location.state, location.city)
-        if existing_location_id is not None: 
-            # this location is already in the db
-            location.id = existing_location_id
-        else:
-            # this is a new location record
-            num_new_locations += 1
-            new_record_id = write_to_database(database_path, location)
-            location.id = new_record_id
+        for place, lat, lon in coordinates.values():
+            if place not in ids:
+                add(place, lat, lon)
+            else:
+                db.execute("""
+                    UPDATE Location SET Latitude=?, Longitude=?, Geo=NULL,
+                        LastModified=?, WhoModified='Importer'
+                    WHERE Id=? AND (Latitude IS NOT ? OR Longitude IS NOT ?)
+                """, (lat, lon, timestamp, ids[place], lat, lon))
 
-        # Now add the foreign key to the record referencing this Location
-        table_name = ''
-        if location.source.lower() == 'event':
-            table_name = 'Event'
-            num_events_updated += 1
-        elif location.source.lower() == 'palm':
-            table_name = 'PalmObservation'
-            num_palm_observations_updated += 1
-        elif location.source.lower() == 'cycad':
-            table_name = 'CycadObservation'
-            num_cycad_observations_updated += 1
-        else:
-            raise Exception(f'Unknown source: {location.source}')
+        unknown = 0
+        new_places = 0
+        rows = db.execute(queries["get_locations_from_other_tables"]).fetchall()
+        for city, state, country, source_id, source in rows:
+            key = location_key(city, state, country)
+            place = aliases.get(key, key)
+            if not place[2]:
+                unknown += 1
+                continue
+            saved = coordinates.get(location_key(*place))
+            if saved:
+                place = saved[0]
+            if place not in ids:
+                add(place)
+                new_places += 1
+            db.execute(f"UPDATE {tables[source]} SET LocationId=? WHERE Id=?",
+                       (ids[place], source_id))
 
-        update_foreign_key(database_path, table_name, location)
+        # A reimport may retain obsolete spellings in the previous location cache.
+        for place, location_id in ids.items():
+            target = aliases.get(location_key(*place))
+            if target and target != place:
+                db.execute("""
+                    DELETE FROM Location WHERE Id=?
+                    AND NOT EXISTS (SELECT 1 FROM Event WHERE LocationId=Location.Id)
+                    AND NOT EXISTS (SELECT 1 FROM PalmObservation WHERE LocationId=Location.Id)
+                    AND NOT EXISTS (SELECT 1 FROM CycadObservation WHERE LocationId=Location.Id)
+                """, (location_id,))
+        missing = db.execute("""
+            SELECT City, State, Country FROM Location
+            WHERE Latitude IS NULL OR Longitude IS NULL ORDER BY Country, State, City
+        """).fetchall()
+    print(f"Records with unknown country excluded from map: {unknown}")
+    print(f"New places outside coordinate CSV: {new_places}")
+    print(f"Locations missing coordinates: {len(missing)}")
+    for place in missing:
+        print("  " + ", ".join(filter(None, place)))
 
-    print(f'# locations scanned: {len(locations)}')
-    print(f'# new locations added: {num_new_locations}')
-    print(f'Events updated: {num_events_updated}')
-    print(f'PalmObservations updated: {num_palm_observations_updated}')
-    print(f'CycadObservations updated: {num_cycad_observations_updated}')
-            
-def update_foreign_key(database_path:str, table_name:str, location:Location) -> None:
-    try:
-        con = sqlite3.connect(
-            database_path, detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES
-        )
-        cur = con.cursor()
-        data = (
-            location.id,
-            location.source_id
-        )
-        cur.execute(
-            f"""UPDATE {table_name} SET LocationId = ? WHERE Id = ?""",
-            data,
-        )
-        con.commit()
-        return cur.lastrowid
-    except sqlite3.Error as error:
-        print(f"Error while updating foreign key of Location form sqlite table '{table_name}'...", error)
-    finally:
-        if con:
-            con.close()
 
 def write_to_database(database_path:str, location:Location) -> int:
     try:
@@ -105,7 +76,7 @@ def write_to_database(database_path:str, location:Location) -> int:
         )
         cur = con.cursor()
         data = (
-            location.last_modified,
+            location.last_modified.isoformat(sep=" "),
             location.who_modified,
             location.latitude,
             location.longitude,
@@ -124,26 +95,6 @@ def write_to_database(database_path:str, location:Location) -> int:
     finally:
         if con:
             con.close()
-
-def does_location_exist(database_path:str, country:Optional[str], state:Optional[str], city:Optional[str]) -> Optional[int]:
-    country = normalize_country(country)
-    state = normalize_state(state)
-    city = normalize_city(city)
-
-    try:
-        con = sqlite3.connect(
-            database_path, detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES
-        )
-        cur = con.cursor()
-        cur.execute(queries['select_by_country_state_city'], (country, state, city))
-        result = cur.fetchone()
-        return result[0] if result is not None else None
-    except sqlite3.Error as error:
-        print("Error while checking if Location table exists in sqlite.", error)
-    finally:
-        if con:
-            con.close()
-    return None
 
 def read_locations_without_latlon(database_path:str) -> list[Location]:
     locations:list[Location] = []

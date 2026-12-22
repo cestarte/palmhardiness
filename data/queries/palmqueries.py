@@ -99,7 +99,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
 GROUP BY P.Id;
 
 CREATE VIEW v_palm_highestkillingtemps AS
@@ -149,7 +149,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 30
 GROUP BY P.Id;
 
@@ -162,7 +162,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 25
 GROUP BY P.Id;
 
@@ -175,7 +175,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 20
 GROUP BY P.Id;
 
@@ -188,7 +188,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 15
 GROUP BY P.Id;
 
@@ -201,7 +201,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 10
 GROUP BY P.Id;
 
@@ -214,7 +214,7 @@ FROM PalmObservation AS O
   INNER JOIN Palm AS P ON O.PalmId = P.Id
   INNER JOIN Damage AS D ON O.DamageId = D.Id
 WHERE UPPER(D.Text) NOT LIKE 'DEATH'
-  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION'
+  AND UPPER(D.Text) NOT LIKE 'NO CONFIRMATION%'
   AND LowTemp+0 <= 5
 GROUP BY P.Id;
 
@@ -349,7 +349,7 @@ FROM PalmObservation AS o
 INNER JOIN Palm AS p ON o.PalmId = p.Id
 INNER JOIN Damage AS d ON o.DamageId = d.Id
 WHERE p.Id = ?
-    AND (UPPER(d.Text) NOT LIKE 'DEATH' AND UPPER(d.Text) NOT LIKE 'NO CONFIRMATION')
+    AND (UPPER(d.Text) NOT LIKE 'DEATH' AND UPPER(d.Text) NOT LIKE 'NO CONFIRMATION%')
     """,
 
     "get_stat_num_observations": """

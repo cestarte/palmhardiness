@@ -14,12 +14,8 @@ CREATE TABLE IF NOT EXISTS "PalmSynonym" (
 
     "insert": """
     INSERT INTO PalmSynonym (PalmId, SynonymId)
-SELECT * FROM (
-	SELECT 
-		S.Id AS SynonymId
-		,P.Id AS PalmId
-	FROM Synonym AS S
-	INNER JOIN Palm AS P ON S.PalmLegacyId = P.LegacyId
-)
+SELECT P.Id, S.Id
+FROM Synonym AS S
+INNER JOIN Palm AS P ON S.PalmLegacyId = P.LegacyId
     """,
 }

@@ -7,7 +7,7 @@ from data.queries.cycadqueries import queries
 def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[Cycad]:
     cycads:list[Cycad] = []
     print("Reading cycads from spreadsheet...", sheet)
-    wb = openpyxl.load_workbook(workbook)
+    wb = openpyxl.load_workbook(workbook, read_only=True)
     ws = wb[sheet]
 
     for row in ws.iter_rows(min_row=first_row_with_data, values_only=True):
@@ -15,15 +15,12 @@ def read_from_excel(workbook:str, sheet:str, first_row_with_data:int=2) -> list[
             continue
 
         cycad = Cycad()
-        cycad.id = None
+        cycad.legacy_id = row[0]
         cycad.genus = clean(row[1])
         cycad.species = clean(row[2])
         cycad.variety = clean(row[3])
         cycad.common_name = clean(row[4])
         cycad.zone_name = clean(row[5])
-        cycad.zone_id = -1
-
-
 
         if cycad.species == 'NULL':
             cycad.species = None
@@ -53,7 +50,8 @@ def write_to_database(database_path:str, cycads:list[Cycad]) -> None:
                 cycad.species,
                 cycad.variety,
                 cycad.common_name,
-                cycad.last_modified,
+                cycad.zone_name,
+                cycad.last_modified.isoformat(sep=" "),
                 cycad.who_modified,
             )
             # print("\tPerforming insert...")
@@ -62,8 +60,6 @@ def write_to_database(database_path:str, cycads:list[Cycad]) -> None:
                 data,
             )
         con.commit()
-    except sqlite3.Error as error:
-        print("Error while populating cycads or inserting into sqlite.", error)
     finally:
         if con:
             con.close()

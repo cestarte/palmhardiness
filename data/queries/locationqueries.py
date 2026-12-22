@@ -13,7 +13,8 @@ DROP TABLE IF EXISTS "Location"
         "City" varchar(512),
         "State" varchar(512),
         "Country" varchar NOT NULL,
-        "WhenAttemptedGeocode" timestamp
+        "WhenAttemptedGeocode" timestamp,
+        "Geo" varchar
         );
     """,
 
@@ -58,9 +59,5 @@ FROM PalmObservation
 UNION 
 SELECT [City], [State], [Country], [Id] AS [SourceId], 'cycad' AS [Source]
 FROM CycadObservation
-    """,
-
-    "select_by_country_state_city": """
-SELECT * FROM Location WHERE Country IS ? AND State IS ? AND City IS ?
     """,
 }
