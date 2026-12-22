@@ -46,8 +46,6 @@ Use the downloaded workbook's actual path, including any duplicate-file suffix.
 python populate_database.py --excel "$HOME/Downloads/20261206_ColdHardinessMasterData.xlsx"
 ```
 
-The December 6, 2026 workbook should yield 6,463 palm observations, 315 cycad observations and 118 events. One palm report has an unknown country and remains available on the plant page.
-
 ### Location
 
 The excel import populates the Location table with any new places which don't already exist in the location table. Next we need to run a *geocode* process to gather a lat/lon coord for those places. **Populating the location table with coords is a slow process.** We're using the free Nominatim geocoding service and we don't want to spam them. For that reason, each geocode request is followed by 90 seconds of sleep time before the next request is made. (You can run the app without this, but only places with coordinates will appear on the map.)

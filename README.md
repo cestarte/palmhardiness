@@ -1,7 +1,5 @@
 # Palm Hardiness
 
-[New to Palm Hardiness? Take a short tour of the app and learn how to read the reports.](docs/README.md)
-
 Palm enthusiasts the world over are sharing their observations online in forums. The information is out there but it's scattered across various forum threads and sites. A large effort has been made to collect and organize this data, and the goal of this app is to provide an easy way to browse it.
 
 > Thanks to all the contributors and especially to [kinzyjr](https://www.palmtalk.org/forum/profile/5832-kinzyjr/ ) who aggregated all the data this app is built to display.
@@ -29,7 +27,7 @@ python populate_database.py --excel "$HOME/Downloads/20261206_ColdHardinessMaste
 python -m flask --app app run --port 5050
 ```
 
-Open [Palm Hardiness](http://127.0.0.1:5050/). Search for **Acanthophoenix crinita** and open the plant. The December workbook includes five observations, including a 24°F report from Leu Gardens in February 2026.
+Open [Palm Hardiness](http://127.0.0.1:5050/).
 
 # Libraries
 
